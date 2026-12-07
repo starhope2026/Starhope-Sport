@@ -1,5 +1,5 @@
 import * as api from "@api";
-import { $, esc, fmtDate } from "./ui.js";
+import { $, esc, fmtDate } from "../lib/ui.js";
 
 const REASONS = { awal: "Stok awal", masuk: "Masuk", koreksi: "Koreksi", penjualan: "Penjualan", pembatalan: "Pembatalan" };
 

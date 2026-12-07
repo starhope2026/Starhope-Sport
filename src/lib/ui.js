@@ -29,23 +29,28 @@ export function toast(msg, type = "ok") {
   toastTimer = setTimeout(() => (t.hidden = true), type === "error" ? 6000 : 2500);
 }
 
-// Modal sederhana. Mengembalikan elemen body modal; close() menutup.
-export function openModal(title, html, { wide = false } = {}) {
+// Modal sederhana. Mengembalikan { el: isi modal, close() }.
+// drawer = panel dari kanan (keranjang); onClose dipanggil sekali saat ditutup.
+export function openModal(title, html, { wide = false, drawer = false, onClose } = {}) {
   const ov = document.createElement("div");
-  ov.className = "overlay";
-  ov.innerHTML = `<div class="modal ${wide ? "wide" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+  ov.className = `overlay ${drawer ? "drawer-ov" : ""}`;
+  ov.innerHTML = `<div class="modal ${wide ? "wide" : ""} ${drawer ? "drawer" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
     <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="Tutup">×</button></div>
     <div class="modal-body">${html}</div></div>`;
   document.body.appendChild(ov);
   document.body.style.overflow = "hidden";
+  let closed = false;
   const close = () => {
+    if (closed) return;
+    closed = true;
     ov.remove();
-    if (!$(".overlay")) document.body.style.overflow = "";
+    if (!document.querySelector(".overlay")) document.body.style.overflow = "";
+    onClose?.();
   };
   ov.addEventListener("click", (e) => {
     if (e.target === ov || e.target.closest("[data-close]")) close();
   });
-  return { el: $(".modal-body", ov), close };
+  return { el: ov.querySelector(".modal-body"), close };
 }
 
 export function confirmDialog(message, okLabel = "Ya") {
@@ -63,10 +68,10 @@ export function confirmDialog(message, okLabel = "Ya") {
 }
 
 // Tombol jadi "Menyimpan..." selama proses async. Error diteruskan ke pemanggil.
-export async function busy(btn, fn) {
+export async function busy(btn, fn, busyLabel = "Menyimpan…") {
   const label = btn.textContent;
   btn.disabled = true;
-  btn.textContent = "Menyimpan…";
+  btn.textContent = busyLabel;
   try {
     return await fn();
   } finally {

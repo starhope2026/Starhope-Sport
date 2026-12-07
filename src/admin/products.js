@@ -1,6 +1,6 @@
 import * as api from "@api";
 import { state, reload, catName, go, currentPage } from "./main.js";
-import { $, $$, esc, rupiah, toInt, toast, openModal, confirmDialog, busy, resizeImage } from "./ui.js";
+import { $, $$, esc, rupiah, toInt, toast, openModal, confirmDialog, busy, resizeImage } from "../lib/ui.js";
 
 const PRESETS = {
   Dewasa: ["S", "M", "L", "XL", "XXL", "3XL"],

@@ -1,6 +1,6 @@
 import * as api from "@api";
 import { state, reload, currentPage } from "./main.js";
-import { $, esc, toast, confirmDialog } from "./ui.js";
+import { $, esc, toast, confirmDialog } from "../lib/ui.js";
 
 async function refresh(main) {
   await reload();

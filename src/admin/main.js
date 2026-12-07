@@ -1,10 +1,11 @@
 import * as api from "@api";
-import { $, esc, toast } from "./ui.js";
+import { $, esc, toast } from "../lib/ui.js";
 import { renderProducts } from "./products.js";
 import { renderStock } from "./stock.js";
 import { renderHistory } from "./history.js";
 import { renderCategories } from "./categories.js";
 import { renderImport } from "./import.js";
+import { renderCustomers } from "./customers.js";
 
 // State bersama untuk semua halaman.
 export const state = {
@@ -33,6 +34,7 @@ const PAGES = {
   stok: { label: "Stok", render: renderStock },
   riwayat: { label: "Riwayat", render: renderHistory },
   kategori: { label: "Kategori", render: renderCategories },
+  pelanggan: { label: "Pelanggan", render: renderCustomers },
   impor: { label: "Impor Excel", render: renderImport },
 };
 
