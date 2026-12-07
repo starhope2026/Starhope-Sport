@@ -1,6 +1,6 @@
 import * as api from "@api";
 import { state, reload, currentPage, catName } from "./main.js";
-import { $, $$, esc, toInt, toast, busy } from "./ui.js";
+import { $, $$, esc, toInt, toast, busy } from "../lib/ui.js";
 
 let mode = "masuk"; // "masuk" | "koreksi"
 

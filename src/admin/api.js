@@ -1,18 +1,7 @@
 // Lapisan data admin: semua komunikasi ke Supabase lewat file ini.
-import { createClient } from "@supabase/supabase-js";
+import { sb, check, BUCKET, configured, photoUrl } from "../lib/supabase.js";
 
-const URL = import.meta.env.VITE_SUPABASE_URL;
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-export const configured = Boolean(URL && KEY);
-const sb = configured ? createClient(URL, KEY) : null;
-
-const BUCKET = "product-photos";
-
-function check({ data, error }) {
-  if (error) throw new Error(error.message || "Terjadi kesalahan");
-  return data;
-}
+export { configured, photoUrl };
 
 // ---------- Auth ----------
 export async function getSession() {
@@ -106,6 +95,13 @@ export async function uploadPhoto(blob) {
 export async function removePhoto(path) {
   if (path) await sb.storage.from(BUCKET).remove([path]);
 }
-export function photoUrl(path) {
-  return path ? sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null;
+
+// ---------- Pelanggan ----------
+export async function listCustomers() {
+  return check(
+    await sb
+      .from("customers")
+      .select("id,name,phone,email,created_at, cart:cart_items(qty)")
+      .order("created_at", { ascending: false })
+  );
 }

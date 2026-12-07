@@ -175,3 +175,11 @@ const photos = new Map();
 export async function uploadPhoto(blob) { await delay(); const path = `${id()}.jpg`; photos.set(path, URL.createObjectURL(blob)); return path; }
 export async function removePhoto(path) { photos.delete(path); }
 export function photoUrl(path) { return path ? photos.get(path) || null : null; }
+
+export async function listCustomers() {
+  await delay();
+  return [
+    { id: "c1", name: "Budi Santoso", phone: "6281234567890", email: "budi@contoh.com", created_at: new Date().toISOString(), cart: [{ qty: 2 }, { qty: 1 }] },
+    { id: "c2", name: "Ani", phone: "628129998888", email: "ani@contoh.com", created_at: new Date(Date.now() - 864e5).toISOString(), cart: [] },
+  ];
+}

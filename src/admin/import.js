@@ -1,6 +1,6 @@
 import * as api from "@api";
 import { state, reload, currentPage } from "./main.js";
-import { $, esc, rupiah, toInt, toast, busy } from "./ui.js";
+import { $, esc, rupiah, toInt, toast, busy } from "../lib/ui.js";
 
 const BASE_COLS = ["Kode", "Nama", "Tim/Model", "Kategori", "Harga Modal", "Harga Eceran", "Harga Grosir", "Harga Partai", "Stok Minimal"];
 const TEMPLATE_SIZES = ["S", "M", "L", "XL", "XXL", "3XL"];
