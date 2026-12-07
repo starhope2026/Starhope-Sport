@@ -145,14 +145,14 @@ function loginFlow() {
     let timer;
     const m = openModal("Masuk / Daftar", `
       <form id="lgEmail">
-        <p>Masukkan email kamu. Kami kirim <b>kode masuk</b> ke email tersebut — tidak perlu password.</p>
+        <p>Masukkan email kamu. Kami kirim <b>kode / link masuk</b> ke email tersebut — tidak perlu password.</p>
         <label class="lbl" for="lgE">Email</label>
         <input id="lgE" type="email" required autocomplete="email" placeholder="nama@email.com" />
         <p class="err" id="lgErr1" hidden></p>
         <button class="btn primary block">Kirim kode</button>
       </form>
       <form id="lgCode" hidden>
-        <p>Kode sudah dikirim ke <b id="lgTo"></b>. Cek kotak masuk atau folder spam.</p>
+        <p>Email sudah dikirim ke <b id="lgTo"></b> (cek juga folder spam). Masukkan <b>kode</b> dari email di bawah, <b>atau</b> cukup klik <b>link</b> di email itu.</p>
         <label class="lbl" for="lgC">Kode</label>
         <input id="lgC" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" />
         <p class="err" id="lgErr2" hidden></p>
@@ -385,6 +385,18 @@ async function start() {
     await refreshCart();
   }
   updateHeader();
+  // Masuk lewat link di email: langsung minta lengkapi profil kalau belum ada.
+  if (user && !state.profile) {
+    state.profile = await profileForm(true);
+    updateHeader();
+  }
+  // Login dari tab lain (mis. klik link email) → perbarui tampilan tab ini.
+  api.onAuthChange(async (u) => {
+    if ((u?.id || null) === (state.user?.id || null)) return;
+    state.user = u;
+    state.profile = u ? await api.getProfile() : null;
+    await refreshCart();
+  });
 }
 
 start().catch((e) => {

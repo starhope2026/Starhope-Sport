@@ -16,9 +16,11 @@ Di tahap 1 pendaftaran kita matikan. Sekarang pelanggan perlu bisa membuat akun 
 
 Aman: akun baru **tidak** otomatis jadi admin. Hanya akun yang ada di tabel `staff` yang bisa membuka `/admin/`.
 
-## 3. Ubah email agar berisi KODE (bukan link)
+## 3. (Setelah SMTP sendiri terpasang) Ubah email agar berisi KODE
 
-Pelanggan masuk dengan kode 6 digit dari email. Supabase defaultnya mengirim link, jadi template perlu diubah.
+Selama masih memakai pengirim email **bawaan** Supabase, template email terkunci dan email berisi **link "Log In"**.
+Itu sudah bisa dipakai: pelanggan cukup klik link tersebut dan otomatis masuk (pastikan langkah 4 sudah diisi).
+Langkah ini dikerjakan setelah bagian **SMTP** di bawah selesai, supaya email berisi kode 6 angka.
 
 **Authentication → Emails** (atau **Email Templates**). Ubah **dua** template: **Magic Link** dan **Confirm signup**.
 

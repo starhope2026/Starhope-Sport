@@ -27,7 +27,11 @@ export function onAuthChange(cb) {
   sb.auth.onAuthStateChange((_e, session) => cb(session?.user ?? null));
 }
 export async function sendCode(email) {
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    // Link di email kembali ke halaman toko ini (harus terdaftar sebagai Site URL di Supabase).
+    options: { shouldCreateUser: true, emailRedirectTo: location.origin + "/" },
+  });
   if (error) {
     if (/rate limit|security purposes/i.test(error.message)) throw new Error("Terlalu sering minta kode. Tunggu 1 menit lalu coba lagi.");
     if (/signups not allowed/i.test(error.message)) throw new Error("Pendaftaran akun baru sedang ditutup. Hubungi admin.");
