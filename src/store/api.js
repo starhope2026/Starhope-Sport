@@ -5,7 +5,9 @@ export { configured, photoUrl };
 
 // ---------- Katalog (bisa dibuka tanpa login) ----------
 export async function loadCatalog() {
-  const [categories, products] = await Promise.all([
+  // Lepas kunci stok pesanan yang lewat batas bayar, supaya stok di katalog akurat.
+  await sb.rpc("release_expired_orders").then(() => {}, () => {});
+  const [categories, products, settings] = await Promise.all([
     sb.from("categories").select("id,name,sort").eq("active", true).order("sort").then(check),
     sb
       .from("products")
@@ -13,9 +15,10 @@ export async function loadCatalog() {
       .eq("active", true)
       .order("name")
       .then(check),
+    sb.from("shop_settings").select("member_threshold,payment_minutes,whatsapp,store_address").then(check),
   ]);
   products.forEach((p) => p.variants.sort((a, b) => a.sort - b.sort));
-  return { categories, products };
+  return { categories, products, settings: settings[0] || {} };
 }
 
 // ---------- Akun ----------
@@ -48,7 +51,7 @@ export async function signOut() {
 export async function getProfile() {
   const user = await getUser();
   if (!user) return null;
-  const rows = check(await sb.from("customers").select("id,name,phone,email").eq("id", user.id));
+  const rows = check(await sb.from("customers").select("id,name,phone,email,is_member").eq("id", user.id));
   return rows[0] || null;
 }
 export async function saveProfile(name, phone) {
@@ -60,11 +63,44 @@ export async function getCart() {
   const rows = check(
     await sb
       .from("cart_items")
-      .select("qty, variant:variants(id,size,stock,reserved, product:products(id,name,code,photo_path,retail_price,active))")
+      .select("qty, variant:variants(id,size,stock,reserved, product:products(id,name,code,photo_path,retail_price,wholesale_price,active))")
       .order("added_at")
   );
   return rows.filter((r) => r.variant?.product);
 }
 export async function cartSet(variantId, qty, add = false) {
   return check(await sb.rpc("cart_set", { p_variant: variantId, p_qty: qty, p_add: add }));
+}
+
+// ---------- Checkout & pesanan ----------
+// Pesanan dibuat di server (/api/checkout) supaya kunci rahasia Midtrans tidak pernah ada di browser.
+export async function checkout({ delivery, address, note }) {
+  const { data } = await sb.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Silakan masuk dulu");
+  let res;
+  try {
+    res = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ delivery, address, note }),
+    });
+  } catch {
+    throw new Error("Koneksi terputus. Cek internet lalu coba lagi.");
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `Gagal checkout (${res.status})`);
+  return body; // { code, redirect_url }
+}
+
+const ORDER_COLS =
+  "id,code,status,price_tier,retail_total,total,delivery,recipient_name,recipient_phone,address,note,expires_at,paid_at,payment_type,payment_url,stock_problem,created_at, items:order_items(id,product_name,product_code,size,qty,unit_price,retail_price)";
+
+export async function listMyOrders() {
+  await sb.rpc("release_expired_orders").then(() => {}, () => {});
+  return check(await sb.from("orders").select(ORDER_COLS).order("created_at", { ascending: false }).limit(50));
+}
+export async function getOrder(code) {
+  const rows = check(await sb.from("orders").select(ORDER_COLS).eq("code", code));
+  return rows[0] || null;
 }

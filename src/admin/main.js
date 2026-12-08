@@ -6,6 +6,8 @@ import { renderHistory } from "./history.js";
 import { renderCategories } from "./categories.js";
 import { renderImport } from "./import.js";
 import { renderCustomers } from "./customers.js";
+import { renderOrders } from "./orders.js";
+import { renderSettings } from "./settings.js";
 
 // State bersama untuk semua halaman.
 export const state = {
@@ -30,20 +32,23 @@ export async function reload() {
 export const catName = (id) => state.categories.find((c) => c.id === id)?.name || "Tanpa kategori";
 
 const PAGES = {
+  pesanan: { label: "Pesanan", render: renderOrders },
   barang: { label: "Barang", render: renderProducts },
   stok: { label: "Stok", render: renderStock },
   riwayat: { label: "Riwayat", render: renderHistory },
   kategori: { label: "Kategori", render: renderCategories },
   pelanggan: { label: "Pelanggan", render: renderCustomers },
   impor: { label: "Impor Excel", render: renderImport },
+  pengaturan: { label: "Pengaturan", render: renderSettings, owner: true },
 };
+const allowed = (k) => PAGES[k] && (!PAGES[k].owner || state.isOwner);
 
 export function go(page) {
   if (location.hash === `#${page}`) route();
   else location.hash = page;
 }
 
-export const currentPage = () => (PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "barang");
+export const currentPage = () => (allowed(location.hash.slice(1)) ? location.hash.slice(1) : "pesanan");
 
 function route() {
   if (!state.me?.staff) return;
@@ -104,6 +109,7 @@ function renderShell() {
         <button class="btn small ghost" id="logout">Keluar</button></div>
     </header>
     <nav class="tabs">${Object.entries(PAGES)
+      .filter(([k]) => allowed(k))
       .map(([k, p]) => `<a href="#${k}" data-page="${k}">${p.label}</a>`)
       .join("")}</nav>
     <main id="main" class="container"></main>`;

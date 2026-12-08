@@ -36,7 +36,7 @@ export async function renderHistory(main) {
           <td class="num ${m.change > 0 ? "up" : "down"}">${m.change > 0 ? "+" : ""}${m.change}</td>
           <td class="num">${m.stock_after}</td>
           <td>${esc(m.note)}</td>
-          <td>${esc(m.actor?.name || "–")}</td></tr>`
+          <td>${esc(m.actor?.name || (m.reason === "penjualan" ? "Pembayaran online" : "–"))}</td></tr>`
         )
         .join("") || `<tr><td colspan="8" class="empty">Belum ada riwayat.</td></tr>`;
   };

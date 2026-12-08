@@ -143,3 +143,13 @@ table.data .num { text-align: right; white-space: nowrap; }
   .grid2, .grid4 { grid-template-columns: 1fr 1fr; }
   .topbar .who { font-size: .8rem; }
 }
+
+/* Pesanan & member (tahap 3) */
+.tag.member { background: #fef3c7; color: #92400e; font-weight: 700; }
+.tag.st-dibayar { background: #dcfce7; color: var(--ok); font-weight: 700; }
+.tag.st-menunggu_bayar { background: #fef3c7; color: var(--warn); }
+.tag.st-kedaluwarsa, .tag.st-dibatalkan { background: #eef0f3; color: #6b7280; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: #f9fafb; }
+.od { margin-bottom: 8px; }
+table.data tfoot td { border-top: 2px solid var(--line); }
