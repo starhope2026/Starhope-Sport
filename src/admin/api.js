@@ -132,3 +132,16 @@ export async function getSettings() {
 export async function saveSettings(p) {
   return check(await sb.rpc("save_settings", { p }));
 }
+
+// Cek status pembayaran langsung ke Midtrans (lewat server Vercel).
+export async function syncOrder(code) {
+  const { data } = await sb.auth.getSession();
+  const res = await fetch("/api/order-status", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token}` },
+    body: JSON.stringify({ code }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `Gagal (${res.status})`);
+  return body;
+}

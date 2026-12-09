@@ -76,9 +76,10 @@ export function validSignature(n) {
 export async function fetchStatus(orderId) {
   const res = await fetch(`${API_URL}/v2/${encodeURIComponent(orderId)}/status`, {
     headers: { Accept: "application/json", Authorization: authHeader() },
+    signal: AbortSignal.timeout(8000),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Midtrans status ${res.status}`);
+  if (!res.ok) throw new Error(`Midtrans status HTTP ${res.status}: ${data.status_message || ""}`);
   return data;
 }
 
@@ -90,6 +91,34 @@ export function classify(st) {
   if (["expire", "cancel", "deny", "failure"].includes(t)) return "failed";
   if (t === "pending") return "pending";
   return "other";
+}
+
+// Ambil status resmi dari Midtrans lalu terapkan ke pesanan di database.
+// Aman dipanggil berkali-kali. Mengembalikan { decision, result }.
+export async function syncOrder(orderId) {
+  const st = await fetchStatus(orderId);
+  if (String(st.status_code) === "404" || st.order_id !== orderId) return { decision: "not_found", result: null };
+  const decision = classify(st);
+  const payload = {
+    transaction_status: st.transaction_status, fraud_status: st.fraud_status, payment_type: st.payment_type,
+    transaction_id: st.transaction_id, transaction_time: st.transaction_time, settlement_time: st.settlement_time,
+    gross_amount: st.gross_amount, va_numbers: st.va_numbers, issuer: st.issuer, acquirer: st.acquirer,
+  };
+  const db = adminClient();
+  let r = { data: null, error: null };
+  if (decision === "paid") {
+    r = await db.rpc("mark_order_paid", {
+      p_code: orderId, p_amount: Math.round(Number(st.gross_amount)), p_payment_type: st.payment_type, p_payload: payload,
+    });
+  } else if (decision === "failed") {
+    r = await db.rpc("mark_order_failed", { p_code: orderId, p_gateway_status: st.transaction_status, p_payload: payload });
+  }
+  if (r.error) {
+    if (/tidak ditemukan/i.test(r.error.message)) return { decision: "not_found", result: null };
+    throw new Error("Update pesanan gagal: " + r.error.message);
+  }
+  if (r.data === "jumlah_tidak_sesuai") console.error("Jumlah bayar tidak cocok dengan total pesanan", orderId, st.gross_amount);
+  return { decision, result: r.data ?? null };
 }
 
 export function send(res, status, body) {

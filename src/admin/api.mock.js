@@ -218,3 +218,9 @@ export async function listCustomers() {
   await delay();
   return customers.map((c) => ({ ...c, orders: mockOrders.filter((o) => o.customer_id === c.id).map(({ total, status }) => ({ total, status })) }));
 }
+export async function syncOrder(code) {
+  await delay();
+  const o = mockOrders.find((x) => x.code === code);
+  if (o?.status === "menunggu_bayar") Object.assign(o, { status: "dibayar", paid_at: new Date().toISOString(), payment_type: "bank_transfer" });
+  return { ok: true, decision: "paid" };
+}

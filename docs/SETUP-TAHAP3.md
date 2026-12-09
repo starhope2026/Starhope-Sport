@@ -80,5 +80,5 @@ Setelah akun Midtrans lolos verifikasi dan semua uji coba lancar:
 |---|---|
 | "Pembayaran online belum diatur oleh toko" | Kunci di langkah 3 belum lengkap, atau belum Redeploy |
 | "Gagal membuka halaman pembayaran" | Server Key salah / bukan Sandbox, atau `MIDTRANS_IS_PRODUCTION` tidak sesuai. Keranjang otomatis dikembalikan |
-| Sudah bayar di simulator tapi status tetap "Menunggu bayar" | Cek Notification URL (langkah 4). Di Midtrans → Transactions → buka transaksi → lihat log notifikasi |
+| Sudah bayar di simulator tapi status tetap "Menunggu bayar" | Klik **Cek status pembayaran** (toko) / **Cek status ke Midtrans** (admin → Pesanan → detail). Lalu cek Notification URL (langkah 4) dan log notifikasi di Midtrans → Transactions → buka transaksi |
 | Pesanan bertanda "⚠ perlu dicek" | Pembayaran masuk setelah stok dilepas / dikoreksi, atau jumlah tidak cocok. Hubungi pelanggan |
