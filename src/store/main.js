@@ -483,7 +483,8 @@ async function openOrder(code, { justPaid = false } = {}) {
       head = checking
         ? `<div class="od-wait"><b>⏳ Mengecek pembayaran…</b><br><span class="small">Biasanya beberapa detik. Jangan tutup halaman ini.</span></div>`
         : `<div class="od-wait"><b>Menunggu pembayaran</b><br><span class="small">Bayar sebelum pukul <b>${timeOf(o.expires_at)}</b>. Lewat dari itu pesanan batal otomatis dan stok dilepas.</span></div>
-           ${o.payment_url ? `<a class="btn primary block" href="${esc(o.payment_url)}">Bayar sekarang</a>` : ""}`;
+           ${o.payment_url ? `<a class="btn primary block" href="${esc(o.payment_url)}">Bayar sekarang</a>` : ""}
+           <button class="btn block" id="odSync">Sudah bayar? Cek status pembayaran</button>`;
     } else if (o.status === "kedaluwarsa") {
       head = `<div class="od-off">Batas waktu pembayaran habis, pesanan dibatalkan otomatis. Silakan belanja lagi.</div>`;
     } else {
@@ -501,6 +502,15 @@ async function openOrder(code, { justPaid = false } = {}) {
         .map((i) => `<div class="ct-row"><span>${esc(i.product_name)} · ${esc(i.size)} × ${i.qty}</span><span>${rupiah(i.unit_price * i.qty)}</span></div>`)
         .join("")}</div>
       <div class="ct-total"><span>Total (${pcs} pcs${o.price_tier === "grosir" ? ", harga member" : ""})</span><b>${rupiah(o.total)}</b></div>`;
+    $("#odSync", el)?.addEventListener("click", async (e) => {
+      try {
+        await busy(e.target, () => api.syncOrder(code), "Mengecek…");
+      } catch (ex) {
+        return toast(ex.message, "error");
+      }
+      await load();
+      if ($("#odSync", m.el)) toast("Pembayaran belum diterima. Kalau baru bayar, tunggu sebentar lalu cek lagi.");
+    });
     if (checking) {
       tries++;
       timer = setTimeout(load, 3000);
@@ -508,6 +518,8 @@ async function openOrder(code, { justPaid = false } = {}) {
   };
   const load = async () => {
     try {
+      // Sesekali tanya langsung ke Midtrans, jaga-jaga notifikasi terlambat.
+      if (justPaid && tries % 3 === 1) await api.syncOrder(code).catch(() => {});
       const o = await api.getOrder(code);
       if (o?.status === "dibayar" && !wasMember) {
         state.profile = await api.getProfile();

@@ -74,24 +74,27 @@ export async function cartSet(variantId, qty, add = false) {
 
 // ---------- Checkout & pesanan ----------
 // Pesanan dibuat di server (/api/checkout) supaya kunci rahasia Midtrans tidak pernah ada di browser.
-export async function checkout({ delivery, address, note }) {
+async function postApi(path, payload) {
   const { data } = await sb.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Silakan masuk dulu");
   let res;
   try {
-    res = await fetch("/api/checkout", {
+    res = await fetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ delivery, address, note }),
+      body: JSON.stringify(payload),
     });
   } catch {
     throw new Error("Koneksi terputus. Cek internet lalu coba lagi.");
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `Gagal checkout (${res.status})`);
-  return body; // { code, redirect_url }
+  if (!res.ok) throw new Error(body.error || `Gagal (${res.status})`);
+  return body;
 }
+export const checkout = ({ delivery, address, note }) => postApi("/api/checkout", { delivery, address, note }); // { code, redirect_url }
+// Cek status pembayaran langsung ke Midtrans (jaga-jaga notifikasi terlambat).
+export const syncOrder = (code) => postApi("/api/order-status", { code });
 
 const ORDER_COLS =
   "id,code,status,price_tier,retail_total,total,delivery,recipient_name,recipient_phone,address,note,expires_at,paid_at,payment_type,payment_url,stock_problem,created_at, items:order_items(id,product_name,product_code,size,qty,unit_price,retail_price)";

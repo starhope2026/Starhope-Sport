@@ -1,5 +1,6 @@
 import * as api from "@api";
-import { $, esc, fmtDate, rupiah, openModal } from "../lib/ui.js";
+import { $, esc, fmtDate, rupiah, openModal, toast, busy } from "../lib/ui.js";
+import { go } from "./main.js";
 
 const STATUS = { menunggu_bayar: "Menunggu bayar", dibayar: "Lunas", kedaluwarsa: "Kedaluwarsa", dibatalkan: "Dibatalkan" };
 const PAY = { qris: "QRIS", bank_transfer: "Virtual Account", echannel: "Mandiri Bill", gopay: "GoPay", shopeepay: "ShopeePay" };
@@ -65,13 +66,14 @@ export async function renderOrders(main) {
 
 function openOrder(o) {
   const text = encodeURIComponent(`Halo ${o.recipient_name}, ini Starhope Sport terkait pesanan ${o.code}.`);
-  openModal(`Pesanan ${o.code}`, `
+  const m = openModal(`Pesanan ${o.code}`, `
     ${o.stock_problem ? `<p class="error-box">Pembayaran masuk tetapi ada stok yang tidak cukup (pembayaran terlambat atau stok dikoreksi). Hubungi pelanggan untuk tukar ukuran / pengembalian dana.</p>` : ""}
     ${o.gateway_status === "jumlah_tidak_sesuai" ? `<p class="error-box">Jumlah yang dibayar tidak sama dengan total pesanan. Cek transaksi ini di dashboard Midtrans.</p>` : ""}
     <div class="grid2 od">
       <div>
         <p><span class="tag st-${o.status}">${STATUS[o.status]}</span></p>
         <p class="muted">Dibuat ${fmtDate(o.created_at)}${o.paid_at ? `<br>Dibayar ${fmtDate(o.paid_at)} · ${esc(PAY[o.payment_type] || o.payment_type || "")}` : o.status === "menunggu_bayar" ? `<br>Batas bayar ${fmtDate(o.expires_at)}` : ""}</p>
+        ${o.status === "menunggu_bayar" ? `<button class="btn small" id="odSync">Cek status ke Midtrans</button>` : ""}
       </div>
       <div>
         <b>${esc(o.recipient_name)}</b>${o.customer?.is_member ? ` <span class="tag member">Member</span>` : ""}<br>
@@ -89,4 +91,14 @@ function openOrder(o) {
         .join("")}</tbody>
       <tfoot><tr><td colspan="4"><b>Total</b> (${pcs(o)} pcs, ${o.price_tier === "grosir" ? "harga member" : "harga eceran"})</td><td class="num"><b>${rupiah(o.total)}</b></td></tr></tfoot>
     </table></div>`, { wide: true });
+  $("#odSync", m.el)?.addEventListener("click", async (e) => {
+    try {
+      const r = await busy(e.target, () => api.syncOrder(o.code), "Mengecek…");
+      toast(r.decision === "paid" ? "Pembayaran diterima — pesanan Lunas" : r.decision === "failed" ? "Pembayaran gagal / kedaluwarsa" : "Belum dibayar");
+      m.close();
+      go("pesanan");
+    } catch (ex) {
+      toast(ex.message, "error");
+    }
+  });
 }

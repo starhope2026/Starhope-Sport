@@ -114,3 +114,4 @@ export async function checkout({ delivery, address, note }) {
 }
 export async function listMyOrders() { await delay(); const all = orders().map(settle); ls.set("mockOrders", all); return all; }
 export async function getOrder(code) { return (await listMyOrders()).find((o) => o.code === code) || null; }
+export async function syncOrder() { await delay(); return { ok: true }; }
