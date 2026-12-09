@@ -5,7 +5,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 img { max-width: 100%; display: block; }
 .container { width: min(1140px, 100% - 32px); margin-inline: auto; }
@@ -30,9 +30,9 @@ img { max-width: 100%; display: block; }
 /* Katalog */
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
 .toolbar input { flex: 1 1 240px; }
-input, select { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; width: 100%; }
+input, select, textarea { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; width: 100%; }
 .toolbar select { width: auto; }
-input:focus, select:focus { outline: 2px solid #fda4af; border-color: var(--brand); }
+input:focus, select:focus, textarea:focus { outline: 2px solid #fda4af; border-color: var(--brand); }
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 14px 0 20px; padding-bottom: 4px; }
 .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
 .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -106,7 +106,28 @@ input:focus, select:focus { outline: 2px solid #fda4af; border-color: var(--bran
 .ct-total { display: flex; justify-content: space-between; padding: 14px 0 4px; font-size: 1.05rem; }
 
 .kv { display: grid; grid-template-columns: 90px 1fr; gap: 6px 12px; margin: 0 0 12px; }
-.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; word-break: break-all; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Member, checkout, pesanan */
+.member-tag { background: #fef3c7; color: #92400e; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: .88rem; margin: 12px 0 0; }
+.member-hint { background: #f1f5f9; border-radius: 10px; padding: 8px 12px; font-size: .88rem; margin: 12px 0 0; }
+.ct-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: .92rem; }
+.co-sum { background: #f6f7f9; border-radius: 10px; padding: 8px 12px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+.opt input { width: auto; margin-top: 4px; accent-color: var(--brand); }
+.opt:has(input:checked) { border-color: var(--ink); background: #fafafa; }
+textarea { resize: vertical; }
+.co-who { margin-top: 14px; }
+.sub { margin: 18px 0 6px; font-size: 1rem; }
+.oi { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+.oi-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.st { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.st-wait { background: #fef3c7; color: #92400e; } .st-ok { background: #dcfce7; color: #166534; } .st-off { background: #e5e7eb; color: #4b5563; }
+.od-ok, .od-wait, .od-off { border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.od-ok { background: #dcfce7; color: #14532d; } .od-wait { background: #fef3c7; color: #78350f; } .od-off { background: #f1f5f9; color: #334155; }
+.od-items { border-top: 1px solid var(--line); padding-top: 8px; }
+.btn.wa { background: #16a34a; border-color: #16a34a; color: #fff; text-decoration: none; margin: 0 0 12px; }
+a.btn.primary { text-decoration: none; margin-bottom: 12px; }
 
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; z-index: 100; box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center; }
 .toast.error { background: var(--bad); border-radius: 12px; }

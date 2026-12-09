@@ -101,7 +101,34 @@ export async function listCustomers() {
   return check(
     await sb
       .from("customers")
-      .select("id,name,phone,email,created_at, cart:cart_items(qty)")
+      .select("id,name,phone,email,created_at,is_member,member_since, cart:cart_items(qty), orders(total,status)")
       .order("created_at", { ascending: false })
   );
+}
+
+export async function setMember(customerId, member) {
+  check(await sb.rpc("set_member", { p_customer: customerId, p_member: member }));
+}
+
+// ---------- Pesanan ----------
+export async function listOrders(limit = 300) {
+  await sb.rpc("release_expired_orders").then(() => {}, () => {});
+  return check(
+    await sb
+      .from("orders")
+      .select(
+        "id,code,status,price_tier,retail_total,total,delivery,recipient_name,recipient_phone,address,note,expires_at,paid_at,payment_type,stock_problem,gateway_status,created_at, customer:customers(name,phone,email,is_member), items:order_items(id,product_name,product_code,size,qty,unit_price,retail_price)"
+      )
+      .order("created_at", { ascending: false })
+      .limit(limit)
+  );
+}
+
+// ---------- Pengaturan toko ----------
+export async function getSettings() {
+  const rows = check(await sb.from("shop_settings").select("*"));
+  return rows[0] || {};
+}
+export async function saveSettings(p) {
+  return check(await sb.rpc("save_settings", { p }));
 }

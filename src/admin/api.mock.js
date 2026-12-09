@@ -176,10 +176,45 @@ export async function uploadPhoto(blob) { await delay(); const path = `${id()}.j
 export async function removePhoto(path) { photos.delete(path); }
 export function photoUrl(path) { return path ? photos.get(path) || null : null; }
 
+const customers = [
+  { id: "c1", name: "Budi Santoso", phone: "6281234567890", email: "budi@contoh.com", created_at: new Date().toISOString(), is_member: true, cart: [{ qty: 2 }, { qty: 1 }] },
+  { id: "c2", name: "Ani", phone: "628129998888", email: "ani@contoh.com", created_at: new Date(Date.now() - 864e5).toISOString(), is_member: false, cart: [] },
+];
+const now = Date.now();
+const mockOrders = [
+  { id: "o1", code: "SH261208-A1B2C", status: "dibayar", price_tier: "grosir", retail_total: 3400000, total: 2900000, delivery: "kurir", address: "Jl. Melati No. 5, Bekasi", note: "Kirim sore", recipient_name: "Budi Santoso", recipient_phone: "6281234567890", customer_id: "c1", created_at: new Date(now - 36e5).toISOString(), paid_at: new Date(now - 35e5).toISOString(), payment_type: "qris", stock_problem: false, gateway_status: "settlement",
+    items: [{ id: 1, product_name: "Jersey NRL Broncos Home 2025", product_code: "NRL-BRO-25", size: "M", qty: 10, unit_price: 250000, retail_price: 285000 }, { id: 2, product_name: "Jersey NBA Lakers", product_code: "NBA-LAL-23", size: "L", qty: 2, unit_price: 200000, retail_price: 250000 }] },
+  { id: "o2", code: "SH261208-ZZ9Q1", status: "menunggu_bayar", price_tier: "eceran", retail_total: 285000, total: 285000, delivery: "ambil", address: null, note: null, recipient_name: "Ani", recipient_phone: "628129998888", customer_id: "c2", created_at: new Date(now - 6e5).toISOString(), expires_at: new Date(now + 3e6).toISOString(), paid_at: null, payment_type: null, stock_problem: false, gateway_status: null,
+    items: [{ id: 3, product_name: "Jersey NRL Broncos Home 2025", product_code: "NRL-BRO-25", size: "S", qty: 1, unit_price: 285000, retail_price: 285000 }] },
+  { id: "o3", code: "SH261207-QQ7P0", status: "dibayar", price_tier: "eceran", retail_total: 250000, total: 250000, delivery: "ambil", address: null, note: null, recipient_name: "Ani", recipient_phone: "628129998888", customer_id: "c2", created_at: new Date(now - 9e7).toISOString(), paid_at: new Date(now - 8.9e7).toISOString(), payment_type: "bank_transfer", stock_problem: true, gateway_status: "settlement",
+    items: [{ id: 4, product_name: "Jersey NBA Lakers", product_code: "NBA-LAL-23", size: "XL", qty: 1, unit_price: 250000, retail_price: 250000 }] },
+];
+export async function listOrders() {
+  await delay();
+  return clone(mockOrders).map((o) => ({ ...o, customer: { ...customers.find((c) => c.id === o.customer_id) } }));
+}
+export async function setMember(cid, member) {
+  await delay();
+  if (role() !== "owner") throw new Error("Hanya pemilik yang bisa mengatur member");
+  customers.find((c) => c.id === cid).is_member = member;
+}
+const settings = { member_threshold: 3000000, payment_minutes: 60, whatsapp: null, store_address: null };
+export async function getSettings() { await delay(); return { ...settings }; }
+export async function saveSettings(p) {
+  await delay();
+  if (role() !== "owner") throw new Error("Hanya pemilik yang bisa mengubah pengaturan");
+  let wa = null;
+  if (p.whatsapp && String(p.whatsapp).trim()) {
+    let d = String(p.whatsapp).replace(/\D/g, "");
+    if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d;
+    if (!/^628\d{7,12}$/.test(d)) throw new Error("Nomor WhatsApp toko tidak valid. Contoh: 081234567890");
+    wa = d;
+  }
+  Object.assign(settings, { ...p, whatsapp: wa, store_address: p.store_address?.trim() || null });
+  return { ...settings };
+}
+
 export async function listCustomers() {
   await delay();
-  return [
-    { id: "c1", name: "Budi Santoso", phone: "6281234567890", email: "budi@contoh.com", created_at: new Date().toISOString(), cart: [{ qty: 2 }, { qty: 1 }] },
-    { id: "c2", name: "Ani", phone: "628129998888", email: "ani@contoh.com", created_at: new Date(Date.now() - 864e5).toISOString(), cart: [] },
-  ];
+  return customers.map((c) => ({ ...c, orders: mockOrders.filter((o) => o.customer_id === c.id).map(({ total, status }) => ({ total, status })) }));
 }
